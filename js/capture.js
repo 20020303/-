@@ -7,8 +7,7 @@
 import { composer, renderer } from './scene.js';
 
 import { timestamp } from './filename.js';
-const TITLE = '给小饭包的圣诞树';
-const BLESSING = '希望小饭包早日康复天天开心';
+import { TITLE, BLESSING } from './personalization.js';
 
 /**
  * @returns {Promise<boolean>} 是否成功触发保存
@@ -65,28 +64,37 @@ function isIOS() {
 }
 
 function drawTitle(ctx, width, height) {
-    const scale = Math.min(width / 1000, height / 700);
-
+    const fontSize = Math.max(14, Math.min(width / 30, height / 42, 24));
+    const titleSize = Math.min(width / 14, height / 18, 52);
+    const maxWidth = Math.min(width * 0.86, 1000);
+    const top = Math.max(height * 0.055, titleSize * 1.5);
+    ctx.font = '400 ' + fontSize + 'px "Songti SC", "SimSun", serif';
+    const lines = [];
+    let line = '';
+    for (const character of BLESSING) {
+        if (line && ctx.measureText(line + character).width > maxWidth) {
+            lines.push(line);
+            line = '';
+        }
+        line += character;
+    }
+    if (line) lines.push(line);
+    const lineHeight = fontSize * 1.85;
+    const end = top + titleSize + lines.length * lineHeight + fontSize;
+    const shade = ctx.createLinearGradient(0, 0, 0, end + lineHeight);
+    shade.addColorStop(0, 'rgba(24,9,23,.68)');
+    shade.addColorStop(0.85, 'rgba(24,9,23,.42)');
+    shade.addColorStop(1, 'rgba(24,9,23,0)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, width, end + lineHeight);
     ctx.textAlign = 'center';
-    ctx.shadowColor = 'rgba(252, 238, 167, 0.5)';
-    ctx.shadowBlur = 40 * scale;
-
-    const size = Math.round(52 * scale);
-    ctx.font = `400 ${size}px Cinzel, "Times New Roman", serif`;
-    ctx.letterSpacing = `${Math.round(6 * scale)}px`;
-
-    const gradient = ctx.createLinearGradient(0, 60 * scale, 0, 60 * scale + size);
-    gradient.addColorStop(0, '#ffffff');
-    gradient.addColorStop(1, '#eebb66');
-    ctx.fillStyle = gradient;
-    ctx.fillText(TITLE, width / 2, (60 + 52) * scale);
-
+    ctx.shadowColor = 'rgba(24,9,23,.8)';
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = '#ffd1e8';
+    ctx.font = '400 ' + titleSize + 'px "Songti SC", "SimSun", serif';
+    ctx.fillText(TITLE, width / 2, top);
+    ctx.font = '400 ' + fontSize + 'px "Songti SC", "SimSun", serif';
+    ctx.fillStyle = '#ffe8f4';
+    lines.forEach((text, index) => ctx.fillText(text, width / 2, top + titleSize + index * lineHeight));
     ctx.shadowBlur = 0;
-    ctx.letterSpacing = '0px';
-    ctx.font = `400 ${Math.round(14 * scale)}px ui-monospace, Menlo, monospace`;
-    ctx.fillStyle = 'rgba(212, 175, 55, 0.35)';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#fceea7';
-    ctx.font = '400 ' + Math.max(14, Math.round(22 * scale)) + 'px serif';
-    ctx.fillText(BLESSING, width / 2, height - 36 * scale);
 }

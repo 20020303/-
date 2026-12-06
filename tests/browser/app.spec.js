@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { TITLE, BLESSING } from '../../js/personalization.js';
 
 async function open(page) {
     await page.goto('./?quality=low');
     await expect(page.locator('html')).toHaveAttribute('data-app-ready', 'true');
-    await expect.poll(() => page.evaluate(async () => (await import(new URL('js/photos.js', document.baseURI).href)).photoCount())).toBe(5);
+    await expect.poll(() => page.evaluate(async () => (await import(new URL('js/photos.js', document.baseURI).href)).photoCount())).toBe(13);
 }
 
 test('self-hosted scene and personalized assets load without external requests', async ({ page }) => {
@@ -16,6 +17,12 @@ test('self-hosted scene and personalized assets load without external requests',
     await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
     await open(page);
     await expect(page.locator('canvas')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveText(TITLE);
+    await expect(page.locator('.blessing')).toHaveText(BLESSING);
+    expect(await page.evaluate(async () => {
+        const { mainGroup } = await import(new URL('js/scene.js', document.baseURI).href);
+        return mainGroup.children.filter(child => child.isInstancedMesh).map(child => child.material.color.getHexString());
+    })).toEqual(expect.arrayContaining(['ff8fcb', 'f7b9d8', 'e94e9f']));
     await expect(page.locator('#status-info')).toBeVisible();
     await expect(page.locator('#webcam-wrapper')).toBeHidden();
     expect(await page.evaluate(() => document.getElementById('webcam').srcObject)).toBeNull();
@@ -48,7 +55,7 @@ test('buttons switch modes and focus stays in front of an orbited camera', async
 test('the same photo can be uploaded twice', async ({ page }) => {
     await open(page);
     const photo = fileURLToPath(new URL('../../images/photo-01.jpg', import.meta.url));
-    for (let count = 6; count <= 7; count++) {
+    for (let count = 14; count <= 15; count++) {
         await page.locator('#file-input').setInputFiles(photo);
         await expect.poll(() => page.evaluate(async () => (await import(new URL('js/photos.js', document.baseURI).href)).photoCount())).toBe(count);
     }
@@ -99,7 +106,7 @@ test('music can be paused and resumed explicitly', async ({ page }) => {
 test('portrait and landscape phone controls remain inside the viewport', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page);
-    for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    for (const size of [{ width: 390, height: 844 }, { width: 320, height: 568 }, { width: 844, height: 390 }]) {
         await page.setViewportSize(size);
         for (const id of ['tree-btn', 'scatter-btn', 'focus-btn', 'camera-btn', 'save-btn', 'help-btn', 'reset-btn', 'music-btn']) {
             const box = await page.locator('#' + id).boundingBox();
@@ -108,6 +115,13 @@ test('portrait and landscape phone controls remain inside the viewport', async (
             expect(box.x + box.width).toBeLessThanOrEqual(size.width);
             expect(box.y + box.height).toBeLessThanOrEqual(size.height);
         }
+        const greeting = await page.locator('.blessing').boundingBox();
+        const controls = await page.locator('.controls-wrapper').boundingBox();
+        expect(greeting.x).toBeGreaterThanOrEqual(0);
+        expect(greeting.x + greeting.width).toBeLessThanOrEqual(size.width);
+        expect(greeting.y + greeting.height).toBeLessThanOrEqual(size.height);
+        expect(greeting.y + greeting.height <= controls.y || greeting.x + greeting.width <= controls.x).toBe(true);
+        expect(await page.locator('.blessing').evaluate(el => el.scrollHeight <= el.clientHeight)).toBe(true);
         await page.click('#scatter-btn');
         await expect(page.locator('#scatter-btn')).toHaveAttribute('aria-pressed', 'true');
     }

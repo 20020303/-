@@ -33,8 +33,8 @@ body {
 .spinner {
     width: 40px;
     height: 40px;
-    border: 1px solid rgba(212, 175, 55, 0.2);
-    border-top: 1px solid #d4af37;
+    border: 1px solid rgba(243, 164, 207, 0.2);
+    border-top: 1px solid #f3a4cf;
     border-radius: 50%;
     animation: spin 1s linear infinite;
 }
@@ -44,7 +44,7 @@ body {
 }
 
 .loader-text {
-    color: #d4af37;
+    color: #f3a4cf;
     font-size: 14px;
     letter-spacing: 4px;
     margin-top: 20px;
@@ -72,13 +72,13 @@ body {
 }
 
 h1 {
-    color: #fceea7;
+    color: #ffe0ef;
     font-size: clamp(28px, 6vw, 56px);
     margin: 0;
     font-weight: 400;
     letter-spacing: 6px;
-    text-shadow: 0 0 50px rgba(252, 238, 167, 0.6);
-    background: linear-gradient(to bottom, #fff, #eebb66);
+    text-shadow: 0 0 50px rgba(255, 174, 214, 0.6);
+    background: linear-gradient(to bottom, #fff, #ffa6d2);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -89,13 +89,13 @@ h1 {
 
 .blessing {
     margin: 12px 20px 0;
-    color: rgba(255, 245, 220, 0.96);
+    color: rgba(255, 232, 244, 0.96);
     font-family: 'Songti SC', 'STSong', 'SimSun', serif;
     font-size: clamp(15px, 3.2vw, 21px);
     letter-spacing: 0.16em;
     line-height: 1.6;
     text-align: center;
-    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95), 0 0 24px rgba(212, 175, 55, 0.45);
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95), 0 0 24px rgba(243, 164, 207, 0.45);
 }
 
 
@@ -121,8 +121,8 @@ h1 {
 
 .upload-btn {
     background: rgba(20, 20, 20, 0.6);
-    border: 1px solid rgba(212, 175, 55, 0.4);
-    color: #d4af37;
+    border: 1px solid rgba(243, 164, 207, 0.4);
+    color: #f3a4cf;
     padding: 10px 20px;
     cursor: pointer;
     text-transform: uppercase;
@@ -138,13 +138,13 @@ h1 {
 
 .upload-btn:hover,
 .upload-btn:focus-within {
-    background: #d4af37;
+    background: #f3a4cf;
     color: #000;
-    box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+    box-shadow: 0 0 20px rgba(243, 164, 207, 0.5);
 }
 
 .hint-text {
-    color: rgba(212, 175, 55, 0.5);
+    color: rgba(243, 164, 207, 0.5);
     font-size: 9px;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -169,7 +169,7 @@ input[type='file'] {
     left: 30px;
     width: 280px;
     height: 210px;
-    border: 1px solid rgba(212, 175, 55, 0.5);
+    border: 1px solid rgba(243, 164, 207, 0.5);
     box-shadow: 0 0 20px rgba(0, 0, 0, 0.9);
     border-radius: 4px;
     overflow: hidden;
@@ -187,7 +187,7 @@ input[type='file'] {
 }
 
 /* Status stays visible even when the camera is off. */
-#status-info { color: #fceea7; font-size: 12px; line-height: 1.5; margin: 0; max-width: 340px; text-align: right; }
+#status-info { color: #ffe0ef; font-size: 12px; line-height: 1.5; margin: 0; max-width: 340px; text-align: right; }
 
 /* ============ 快捷键状态 ============ */
 /* H：隐藏所有 UI，用于截图 / 录屏 */
@@ -221,7 +221,7 @@ input[type='file'] {
     top: 5px;
     left: 5px;
     display: none;
-    color: rgba(212, 175, 55, 0.9);
+    color: rgba(243, 164, 207, 0.9);
     font-size: 10px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     background: rgba(0, 0, 0, 0.6);
@@ -282,7 +282,7 @@ input[type='file'] {
     width: 100%;
     padding: 32px;
     box-sizing: border-box;
-    border: 1px solid rgba(212, 175, 55, 0.35);
+    border: 1px solid rgba(243, 164, 207, 0.35);
     border-radius: 6px;
     background: rgba(10, 16, 28, 0.9);
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
@@ -291,7 +291,7 @@ input[type='file'] {
 
 .onboarding-card h2 {
     margin: 0 0 24px;
-    color: #fceea7;
+    color: #ffe0ef;
     font-family: 'Cinzel', 'Songti SC', 'STSong', 'SimSun', serif;
     font-size: 20px;
     font-weight: 400;
@@ -324,7 +324,7 @@ input[type='file'] {
 }
 
 .gesture-list strong {
-    color: #d4af37;
+    color: #f3a4cf;
     font-size: 13px;
     letter-spacing: 1px;
     font-weight: 500;
@@ -346,9 +346,9 @@ input[type='file'] {
 .onboarding-note kbd {
     display: inline-block;
     padding: 1px 5px;
-    border: 1px solid rgba(212, 175, 55, 0.4);
+    border: 1px solid rgba(243, 164, 207, 0.4);
     border-radius: 3px;
-    color: #d4af37;
+    color: #f3a4cf;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 10px;
 }
@@ -369,35 +369,43 @@ input[type='file'] {
 
 /* Controls remain reachable on narrow and short screens. */
 .upload-btn:disabled { opacity: .55; cursor: wait; }
-.upload-btn:focus-visible, .upload-btn:focus-within { outline: 2px solid #fceea7; outline-offset: 3px; }
-.upload-btn[aria-pressed="true"] { background: rgba(212,175,55,.22); border-color: #fceea7; color: #fceea7; }
+.upload-btn:focus-visible, .upload-btn:focus-within { outline: 2px solid #ffe0ef; outline-offset: 3px; }
+.upload-btn[aria-pressed="true"] { background: rgba(243,164,207,.22); border-color: #ffe0ef; color: #ffe0ef; }
 .spinner[hidden] { display: none; }
 #loader .upload-btn { margin-top: 24px; }
 .loader-text { max-width: 85vw; text-align: center; line-height: 1.8; }
-.fatal-message { position: relative; z-index: 101; color: #fceea7; text-align: center; }
+.fatal-message { position: relative; z-index: 101; color: #ffe0ef; text-align: center; }
 .controls-wrapper { max-height: calc(100dvh - 60px); overflow-y: auto; padding: 3px; }
 .btn-group { flex-wrap: wrap; justify-content: flex-end; }
 .mode-controls .upload-btn { min-width: 74px; }
 .onboarding-card { max-height: calc(100dvh - 48px); overflow-y: auto; }
 #canvas-container canvas { display: block; touch-action: none; }
-@media (max-width: 1100px) and (min-width: 721px) {
-    #ui-layer { align-items: flex-start; }
-    h1 { max-width: 50vw; font-size: 32px; }
-    .blessing { max-width: 45vw; font-size: 16px; }
-}
+/* The complete dedication stays readable alongside the scene controls. */
+#ui-layer { align-items: flex-start; padding: 30px 0 0 32px; }
+h1 { width: min(680px, calc(100vw - 480px)); font-size: clamp(24px, 3.4vw, 46px); letter-spacing: 3px; }
+.blessing { box-sizing: border-box; width: min(680px, calc(100vw - 480px)); margin: 12px 0 0; padding: 12px 16px; border: 1px solid rgba(243,164,207,.16); border-radius: 16px; background: rgba(24,9,23,.42); font-size: 16px; letter-spacing: .08em; line-height: 1.85; text-wrap: pretty; }
 @media (max-width: 720px) {
+    #ui-layer { align-items: center; padding: max(20px, env(safe-area-inset-top)) 16px 0; }
+    h1 { width: 100%; font-size: clamp(23px, 6.5vw, 32px); letter-spacing: 2px; }
+    .blessing { width: 100%; max-width: 560px; margin-top: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.85; letter-spacing: .05em; }
     .controls-wrapper { bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; right: 12px; max-height: 48dvh; gap: 7px; }
     .btn-group { flex-wrap: nowrap; }
     .upload-btn { min-height: 36px; font-size: 11px; box-sizing: border-box; }
     #status-info { text-align: center; max-width: none; font-size: 11px; }
     .hint-text { margin: 0; }
-    #webcam-wrapper { width: 96px; height: 72px; }
+    #webcam-wrapper { width: 96px; height: 72px; top: 220px; }
 }
-@media (max-height: 500px) {
-    #ui-layer { padding-top: 12px; }
-    h1 { font-size: 23px; margin-top: 0; }
-    .blessing { margin-top: 4px; font-size: 13px; }
-    .controls-wrapper { top: 95px; bottom: 8px; max-height: none; gap: 5px; }
+@media (max-height: 500px) and (min-width: 601px) {
+    #ui-layer { align-items: flex-start; padding: max(12px, env(safe-area-inset-top)) 0 0 max(16px, env(safe-area-inset-left)); }
+    h1 { width: calc(100vw - 380px); max-width: 600px; font-size: 23px; letter-spacing: 1px; }
+    .blessing { width: calc(100vw - 380px); max-width: 600px; margin-top: 8px; font-size: 12px; padding: 10px; line-height: 1.8; }
+    .controls-wrapper { top: 12px; bottom: 8px; left: auto; right: max(12px, env(safe-area-inset-right)); width: 330px; max-height: none; gap: 5px; }
     .hint-text { display: none; }
     .upload-btn { padding: 7px 10px; min-height: 30px; }
+}
+@media (max-height: 700px) and (max-width: 600px) {
+    #ui-layer { padding-top: max(12px, env(safe-area-inset-top)); }
+    h1 { font-size: 23px; }
+    .blessing { font-size: 12px; line-height: 1.7; padding: 8px 10px; margin-top: 6px; }
+    .hint-text { display: none; }
 }

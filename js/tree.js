@@ -29,20 +29,20 @@ export function createTree() {
 
     const mat = {
         gold: new THREE.MeshStandardMaterial({
-            color: CONFIG.colors.champagneGold,
+            color: CONFIG.colors.primaryPink,
             metalness: 1.0, roughness: 0.1,
             envMapIntensity: 2.0,
-            emissive: 0x443300, emissiveIntensity: 0.3,
+            emissive: 0x7a244f, emissiveIntensity: 0.3,
         }),
         green: new THREE.MeshStandardMaterial({
-            color: CONFIG.colors.deepGreen,
+            color: CONFIG.colors.softPink,
             metalness: 0.2, roughness: 0.8,
-            emissive: 0x002200, emissiveIntensity: 0.2,
+            emissive: 0x5c2748, emissiveIntensity: 0.2,
         }),
         red: new THREE.MeshPhysicalMaterial({
-            color: CONFIG.colors.accentRed,
+            color: CONFIG.colors.rosePink,
             metalness: 0.3, roughness: 0.2, clearcoat: 1.0,
-            emissive: 0x330000,
+            emissive: 0x6b143f,
         }),
         cane: new THREE.MeshStandardMaterial({ map: createCaneTexture(), roughness: 0.4 }),
     };
@@ -142,8 +142,8 @@ function createStar() {
     geometry.center();
 
     const material = new THREE.MeshStandardMaterial({
-        color: 0xffdd88,
-        emissive: 0xffaa00, emissiveIntensity: 1.0,
+        color: 0xffc5e4,
+        emissive: 0xff5bb5, emissiveIntensity: 1.0,
         metalness: 1.0, roughness: 0,
     });
 
@@ -152,13 +152,13 @@ function createStar() {
     return star;
 }
 
-/** 悬浮的金色尘埃，只在「散开」状态下可见。 */
+/** 悬浮的粉色尘埃，只在「散开」状态下可见。 */
 export function createDust() {
     const count = CONFIG.particles.dustCount;
     if (!count) return;
 
     const geometry = new THREE.TetrahedronGeometry(0.08, 0);
-    const material = new THREE.MeshBasicMaterial({ color: 0xffeebb, transparent: true, opacity: 0.8 });
+    const material = new THREE.MeshBasicMaterial({ color: 0xffc5e4, transparent: true, opacity: 0.8 });
     const instanced = makeInstancedMesh(geometry, material, count);
 
     for (let i = 0; i < count; i++) {

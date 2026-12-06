@@ -118,22 +118,22 @@ function setupEnvironment() {
 function setupLights() {
     scene.add(new THREE.AmbientLight(0xffffff, 0.6));
 
-    const innerLight = new THREE.PointLight(0xffaa00, 2, 20);
+    const innerLight = new THREE.PointLight(0xff69b4, 2, 20);
     innerLight.position.set(0, 5, 0);
     mainGroup.add(innerLight);
 
-    const spotGold = new THREE.SpotLight(0xffcc66, 1200);
+    const spotGold = new THREE.SpotLight(0xffa8d5, 1200);
     spotGold.position.set(30, 40, 40);
     spotGold.angle = 0.5;
     spotGold.penumbra = 0.5;
     scene.add(spotGold);
 
-    // 蓝色背光，营造月光感
-    const spotBlue = new THREE.SpotLight(0x6688ff, 800);
+    // 淡紫背光，衬托粉色粒子
+    const spotBlue = new THREE.SpotLight(0xca91e6, 800);
     spotBlue.position.set(-30, 20, -30);
     scene.add(spotBlue);
 
-    const fill = new THREE.DirectionalLight(0xffeebb, 0.8);
+    const fill = new THREE.DirectionalLight(0xffd5e9, 0.8);
     fill.position.set(0, 0, 50);
     scene.add(fill);
 }

@@ -22,7 +22,7 @@ test('manifest rejects traversal, external URLs, duplicates and oversized lists'
 test('project works under the repository subpath and redirects its base', async () => {
     const r = await fetch(base + '/-/');
     assert.equal(r.status, 200);
-    assert.match(await r.text(), /给小饭包的圣诞树/);
+    assert.match(await r.text(), /给小雷同学的圣诞树/);
     const redirect = await fetch(base + '/-', { redirect: 'manual' });
     assert.equal(redirect.status, 308);
     assert.equal(redirect.headers.get('location'), '/-/');

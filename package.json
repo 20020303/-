@@ -3,7 +3,7 @@
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "给小饭包的手势互动 3D 圣诞树",
+  "description": "给小雷同学的手势互动 3D 圣诞树",
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",
