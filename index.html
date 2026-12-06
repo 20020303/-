@@ -19,6 +19,8 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://20020303.github.io/-/">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap">
@@ -36,12 +38,13 @@
 </head>
 <body>
 
-    <div id="loader">
+    <div id="loader" role="status" aria-live="polite">
         <div class="spinner"></div>
         <div class="loader-text">正在点亮回忆</div>
     </div>
 
-    <div id="canvas-container"></div>
+    <div id="canvas-container" aria-label="可拖动旋转的三维圣诞树"></div>
+    <noscript><p class="fatal-message">请启用 JavaScript 后欣赏这棵圣诞树。</p></noscript>
 
     <div id="ui-layer">
         <h1>给小饭包的圣诞树</h1>
@@ -64,18 +67,28 @@
                 <button class="upload-btn" id="save-btn" type="button">保存画面</button>
                 <button class="upload-btn" id="help-btn" type="button">玩法说明</button>
             </div>
+            <div class="btn-group mode-controls" aria-label="切换场景">
+                <button class="upload-btn" id="tree-btn" type="button" aria-pressed="true">聚成树</button>
+                <button class="upload-btn" id="scatter-btn" type="button" aria-pressed="false">散成星云</button>
+                <button class="upload-btn" id="focus-btn" type="button" aria-pressed="false">看看照片</button>
+            </div>
+            <div class="btn-group">
+                <button class="upload-btn" id="reset-btn" type="button">重置视角</button>
+                <button class="upload-btn" id="music-btn" type="button" aria-pressed="false">开启音乐</button>
+            </div>
+            <p id="status-info" role="status" aria-live="polite">触屏拖动旋转 · 双指缩放</p>
             <p class="hint-text">
                 单指拖动旋转 · 双指缩放<br>
                 握拳聚合 · 张掌散开 · 捏合放大照片<br>
-                音乐自动播放；若被拦截，首次触摸画面即可启动
+                音乐自动播放；若被拦截，轻触画面或点击开启音乐
             </p>
         </div>
     </div>
 
     <!-- 首次进入的引导：不讲清楚要做什么手势，用户开了摄像头也只会发愣 -->
-    <div id="onboarding" hidden>
+    <div id="onboarding" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
         <div class="onboarding-card">
-            <h2>用手势控制这棵树</h2>
+            <h2 id="help-title">用手势控制这棵树</h2>
             <ul class="gesture-list">
                 <li>
                     <span class="gesture-emoji">✊</span>
@@ -94,7 +107,7 @@
                 </li>
             </ul>
             <p class="onboarding-note">
-                没有摄像头也能玩：拖拽旋转、滚轮缩放，<kbd>T</kbd> / <kbd>S</kbd> 切换形态。
+                没有摄像头也能玩：拖拽旋转、双指或滚轮缩放，点击场景按钮，或按 <kbd>T</kbd> / <kbd>S</kbd> / <kbd>F</kbd> 切换。照片仅在本机处理。
             </p>
             <button class="upload-btn onboarding-start" id="onboarding-close" type="button">开始</button>
         </div>
@@ -103,26 +116,10 @@
     <div id="webcam-wrapper">
         <video id="webcam" autoplay playsinline muted></video>
         <div id="debug-info">—</div>
-        <div id="status-info">触屏拖动旋转 · 双指缩放</div>
     </div>
 
-    <script>
-        const loadingFallback = () => {
-            const loader = document.getElementById('loader');
-            if (!loader) return;
-            const spinner = loader.querySelector('.spinner');
-            const message = loader.querySelector('.loader-text');
-            if (spinner) spinner.style.display = 'none';
-            if (message) message.textContent = '加载遇到问题，请检查网络后刷新';
-        };
-        window.addEventListener('error', (event) => {
-            if (!event.target || event.target.tagName === 'SCRIPT') loadingFallback();
-        }, true);
-        window.addEventListener('unhandledrejection', loadingFallback);
-        window.setTimeout(loadingFallback, 20000);
-    </script>
     <audio id="background-music" src="assets/background-music.mp3" autoplay loop preload="auto" playsinline aria-hidden="true"></audio>
-    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/boot.js"></script>
 </body>
 </html>
 

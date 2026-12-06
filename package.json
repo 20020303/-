@@ -1,13 +1,26 @@
 {
   "name": "xiaofanbao-christmas-tree",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
+  "description": "给小饭包的手势互动 3D 圣诞树",
   "scripts": {
     "dev": "node scripts/serve.mjs",
-    "start": "node scripts/serve.mjs"
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs --root dist",
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.3",
+    "three": "0.160.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2"
   }
 }

@@ -28,3 +28,11 @@ images/*
 !images/photo-03.jpg.b64
 !images/photo-04.jpg.b64
 !images/photo-05.jpg.b64
+
+# Generated builds, browser reports and local work
+dist/
+work/
+playwright-report/
+test-results/
+.env
+.env.*

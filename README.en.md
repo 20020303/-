@@ -1,156 +1,51 @@
-<div align="center">
+# Xiaofanbao Christmas Tree
 
-# 🎄 Grand Luxury Tree
+An interactive 3D Christmas tree with five personalized photos, a winter portrait background and looping music.
 
-**Wave your hand and watch a Christmas tree made of thousands of particles burst into a nebula.**
+[Live site](https://20020303.github.io/-/) · [中文说明](README.md)
 
-[**▶ Live Demo**](https://timo8848.github.io/gesture-Christmas_tree-3d_with_photo/) · [中文](README.md)
+## Run
 
-[![Live Demo](https://img.shields.io/badge/demo-live-d4af37?style=flat-square)](https://timo8848.github.io/gesture-Christmas_tree-3d_with_photo/)
-[![Three.js](https://img.shields.io/badge/three.js-r160-000000?style=flat-square&logo=three.js&logoColor=white)](https://threejs.org/)
-[![MediaPipe](https://img.shields.io/badge/MediaPipe-hand%20tracking-00897b?style=flat-square)](https://developers.google.com/mediapipe)
-[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+Node.js 22 or newer is required.
 
-<img src="assets/og-image.png" alt="Grand Luxury Tree" width="820">
+~~~sh
+npm ci
+npm run dev
+~~~
 
-</div>
+Open http://127.0.0.1:8000 . For a dependency-free source preview, run node scripts/serve.mjs; this source mode uses pinned CDN modules.
 
----
+## Build and verify
 
-A little project built to celebrate Christmas. ✨
+~~~sh
+npm run check
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+npm run preview
+~~~
 
-It started as an ordinary 3D Christmas tree, but that felt too tame — so it grew **hand-gesture control** and **particle effects**. Now you can control the tree through your webcam without touching anything, and hang your own photos on it.
+The dist/ directory contains all runtime dependencies, MediaPipe WASM, a checksum-verified hand model, photos and music. Deploy this directory to static hosting, including a repository subpath. The first build downloads the model from Google and caches it locally. HTTPS or localhost is required for the camera.
 
-Pure front-end. No framework, no build step — **just open the page and play**.
+## Controls
 
-## 🤔 What is this?
+Drag to orbit, scroll or pinch to zoom. The scene buttons work on phones without a camera. T gathers the tree, S scatters particles, F focuses a random photo, R resets the view, H hides controls and D toggles gesture debugging. Help opens a keyboard-accessible dialog; Escape closes it.
 
-Not a static web greeting card, but a living tree made of **thousands of particles**. It uses Google's MediaPipe, so it can read your hands.
+Enable gestures explicitly: fist gathers, open palm scatters and pinch focuses. The same button then stops tracking and releases camera resources. Permission denial and model failures leave the normal scene controls usable. Music attempts autoplay, retries on user interaction and can be paused or resumed. Save exports a PNG with a personalized blessing and a filename containing the local generation time.
 
-* **Particles** — 1500 ornaments, 2000 motes of gold dust, 1000 snowflakes. The tree breathes, spins, and can explode into a starfield.
-* **Touchless control** — no mouse needed, just wave at your webcam (Doctor Strange vibes).
-* **Hang your memories** — upload photos and they become gold-framed polaroids spiralling around the tree.
-* **One-click export** — hit `Save Image` for a titled, high-resolution PNG that's ready to share.
-* **Restrained palette** — midnight blue and champagne gold, nothing else.
+## Customization
 
-<img width="2557" height="1291" alt="image" src="https://github.com/user-attachments/assets/d7d31b4c-bf4d-49b2-b922-79813bbddba5" />
+Default photos are listed in images/manifest.json. Replace images/background.jpg for the backdrop and assets/background-music.mp3 for music. Files added using the page stay on the device and disappear on refresh. New image files are ignored by Git until explicitly added. Defaults already included in this public demo are publicly accessible.
 
-<img width="2559" height="1294" alt="image" src="https://github.com/user-attachments/assets/d7e4e982-3042-449d-8898-105048aeac1d" />
+Visual settings and gesture thresholds live in js/config.js. URL options include ?quality=high|medium|low and ?demo=1.
 
-## 🎮 Controls
+## Deployment
 
-### 🖐️ Gestures
+.github/workflows/project.yml runs checks, unit tests and browser tests, then publishes dist/ to Pages after a main branch push. Pages uses GitHub Actions as its source. If account policy blocks the workflow from changing that setting, select Settings → Pages → Source → GitHub Actions and rerun the workflow.
 
-Allow camera access, then:
+The old nested project URL redirects to the main page, preserving query parameters. Historical root-level image copies and nested source files are retained as backups and excluded from the build. Cloudflare Quick Tunnel URLs are temporary previews; use the live Pages address for sharing.
 
-| Gesture | Effect |
-| --- | --- |
-| **Closed fist ✊** | Particles gather back into the tree |
-| **Open palm 🖐️** | Explode into a nebula; move your hand to swing the view |
-| **Pinch 🤏** | Pull a random photo up close |
+## Credits
 
-Detection works on **relative ratios** (normalised by the wrist-to-knuckle distance), so it stays stable whether your hand is near or far. Thresholds live in `gestures` inside `js/config.js`; press <kbd>D</kbd> to watch the raw numbers live.
-
-### 🖱️ Mouse & keyboard
-
-| Input | Effect |
-| --- | --- |
-| Left-drag | Orbit the camera |
-| Scroll | Zoom |
-| <kbd>H</kbd> | Hide all UI (great for screenshots and wallpaper recordings) |
-| <kbd>T</kbd> / <kbd>S</kbd> | Switch between tree and scattered form |
-| <kbd>D</kbd> | Show gesture-detection debug values |
-| <kbd>Esc</kbd> | Dismiss the intro overlay |
-
-> The webcam is optional. **Denying permission, having no camera, or failing to load the hand model never blocks the tree** — you simply lose gesture control while mouse and keyboard keep working.
-
-## 🖼️ Use your own photos
-
-Two ways:
-
-**1. Upload in the page (easiest)**
-Click `Select Files` for individual images, or `Select Folder` to load a whole directory at once.
-
-**2. Drop them in `images/`**
-Put your photos in `images/`, then list the filenames in `images/manifest.json`:
-
-```json
-["photo-01.jpg", "photo-02.jpg", "photo-03.png"]
-```
-
-Copy `images/manifest.example.json` as a starting point. If the file doesn't exist the app quietly falls back to sample images.
-
-> `images/` is gitignored, so your personal photos won't be committed by accident.
-
-## 🚀 Run locally
-
-⚠️ **Don't open `index.html` by double-clicking it.** The project uses ES Modules, and webcam access requires a secure context — both break under `file://`. Serve it over HTTP:
-
-```bash
-git clone https://github.com/Timo8848/gesture-Christmas_tree-3d_with_photo.git
-cd gesture-Christmas_tree-3d_with_photo
-
-python3 -m http.server 8000   # or: npx http-server .
-```
-
-Then open `http://localhost:8000`.
-
-With VS Code, the `Live Server` extension works too: right-click `index.html` → "Open with Live Server".
-
-### URL parameters
-
-| Parameter | Effect |
-| --- | --- |
-| `?demo=1` | Demo mode: cycles through tree → scatter → photo focus automatically with the UI hidden. Handy for screen recording or big-screen displays. |
-| `?quality=high\|medium\|low` | Force a quality tier (auto-detected by default). |
-
-## ⚡ Performance
-
-* **Ornaments and dust are drawn with `InstancedMesh`** — 3500 particles cost only a handful of draw calls, so mid-range devices stay smooth.
-* **Automatic quality tiers** — touch devices and low core counts get fewer particles and a lower `pixelRatio`. Bloom stays on at every tier, because it *is* the look.
-* Vectors and matrices are reused throughout; the hot path allocates nothing per frame.
-
-## 🛠️ Built with
-
-Pure front-end, no framework and no bundler — dependencies come from a CDN via importmap:
-
-* **[Three.js](https://threejs.org/) 0.160** — rendering, particle system, bloom
-* **[MediaPipe Tasks Vision](https://developers.google.com/mediapipe) 0.10** — hand tracking
-* **Vanilla JS (ES Modules)** — everything else, hand-rolled
-
-## 📁 Project structure
-
-```
-index.html          entry point
-css/style.css       styles
-js/
-  main.js           boot sequence + render loop
-  config.js         every tunable (colours, particle counts, gesture thresholds, quality tiers)
-  scene.js          renderer / camera / lights / post-processing / orbit controls
-  tree.js           ornaments (InstancedMesh), the star, gold dust
-  particle.js       how a single particle moves between the three forms
-  photos.js         photo loading, gold frames, spiral layout
-  snow.js           falling snow
-  gestures.js       MediaPipe hand tracking
-  capture.js        titled image export
-  demo.js           ?demo=1 auto-cycling showcase
-  ui.js             buttons, intro overlay, shortcuts, status line
-  utils.js          damping helper and procedurally generated textures
-images/             drop your own photos here
-```
-
-Most things worth tweaking live in `js/config.js`.
-
-## 📄 License
-
-MIT — see [LICENSE](LICENSE).
-
----
-
-<div align="center">
-
-**Merry Christmas! 🎅**
-
-If this made you smile, a ⭐ would be lovely — or fork it and repaint it in your own colours.
-
-</div>
+Adapted from [Timo8848/gesture-Christmas_tree-3d_with_photo](https://github.com/Timo8848/gesture-Christmas_tree-3d_with_photo). Original MIT license retained in LICENSE. See THIRD_PARTY_NOTICES.md for bundled dependencies. Personal photos and music retain their respective rights.

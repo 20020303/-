@@ -2,7 +2,7 @@
  * 入口：按顺序搭好场景，先跑起渲染循环，再去后台加载手势模型。
  */
 import { CONFIG, STATE, applyQuality } from './config.js';
-import { initScene, composer, controls, mainGroup, clock } from './scene.js';
+import { initScene, composer, controls, mainGroup, clock, camera } from './scene.js';
 import { createTree, createDust, updateStar } from './tree.js';
 import { createSnow, updateSnow } from './snow.js';
 import { initPhotos, loadInitialPhotos } from './photos.js';
@@ -55,6 +55,8 @@ function animate() {
 
     updateDemo(dt, pickRandomPhoto);
     updateRotation(dt);
+    controls.update();
+    camera.updateMatrixWorld(true);
 
     // 必须在 updateParticles 之前刷新：FOCUS 模式要把世界坐标换算回 mainGroup
     // 的局部坐标，而 matrixWorld 默认要等到 render() 才更新 —— 那样用的就是上一帧
@@ -65,7 +67,6 @@ function animate() {
     updateSnow(dt);
     updateStar();
 
-    controls.update();
     composer.render();
 }
 

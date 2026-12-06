@@ -1,104 +1,126 @@
-/**
- * MediaPipe 手势识别。
- *
- * 设计前提：这一整块都是「锦上添花」。没有摄像头、用户拒绝授权、CDN 连不上，
- * 都只会让手势失效，绝不能影响 3D 场景的渲染 —— 旧版本把 `await initMediaPipe()`
- * 放在 init() 里且没有兜底，模型下载一失败就永远停在 loading 界面。
- */
+/** Optional camera tracking with explicit resource cleanup and CPU fallback. */
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 import { CONFIG, STATE } from './config.js';
-import { particleSystem } from './particle.js';
+import { setMode } from './modes.js';
 import { setStatus, setDebug } from './ui.js';
+import { isDemoMode } from './demo.js';
 
 const WASM_PATH = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm';
-const MODEL_PATH =
-    'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-
-const MODE_LABEL = {
-    TREE: '握拳 · 聚成树',
-    SCATTER: '张开 · 星云',
-    FOCUS: '捏合 · 看照片',
-};
-
-// 连续出错多少帧才提示用户（偶发单帧失败不值得打扰）
+const MODEL_PATH = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const MODE_LABEL = { TREE: '握拳 · 聚成树', SCATTER: '张开 · 星云', FOCUS: '捏合 · 看照片' };
 const ERROR_LIMIT = 30;
-
 let handLandmarker = null;
 let video = null;
+let stream = null;
+let frame = 0;
 let lastVideoTime = -1;
+let lastPrediction = 0;
 let consecutiveErrors = 0;
+let enabled = false;
+let generation = 0;
+let starting = false;
+export function gesturesEnabled() { return enabled; }
 
-/** @returns {Promise<boolean>} 手势是否成功启用 */
 export async function initGestures() {
-    video = document.getElementById('webcam');
-
-    try {
-        const vision = await FilesetResolver.forVisionTasks(WASM_PATH);
-        handLandmarker = await HandLandmarker.createFromOptions(vision, {
-            baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'GPU' },
-            runningMode: 'VIDEO',
-            numHands: 1,
-        });
-    } catch (err) {
-        console.warn('[tree] 手势模型加载失败，仅鼠标模式可用', err);
-        disableWebcamUI('手势模型加载失败 · 鼠标仍可操作');
-        return false;
-    }
-
+    if (enabled) return true;
+    if (starting) return false;
     if (!navigator.mediaDevices?.getUserMedia) {
-        disableWebcamUI('此浏览器不支持摄像头 · 鼠标仍可操作');
+        setStatus('摄像头不可用，请使用 HTTPS 或 localhost；仍可点击场景按钮');
         return false;
     }
-
+    starting = true;
+    const token = ++generation;
+    video = document.getElementById('webcam');
     try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-            video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
+        const acquired = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } },
         });
+        if (token !== generation) { acquired.getTracks().forEach(t => t.stop()); return false; }
+        stream = acquired;
         video.srcObject = stream;
-        const wrapper = document.getElementById('webcam-wrapper');
-        if (wrapper) wrapper.style.display = 'block';
-        video.addEventListener('loadeddata', predictWebcam, { once: true });
-        setStatus('摄像头已开启，伸手试试');
+        await video.play();
+        setStatus('正在加载手势模型，首次开启需要一点时间…');
+        const loadModel = async () => {
+            const vision = await FilesetResolver.forVisionTasks(WASM_PATH);
+            try {
+                return await HandLandmarker.createFromOptions(vision, {
+                    baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1,
+                });
+            } catch {
+                return await HandLandmarker.createFromOptions(vision, {
+                    baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'CPU' }, runningMode: 'VIDEO', numHands: 1,
+                });
+            }
+        };
+        let timer;
+        const pending = loadModel().then(model => {
+            if (token !== generation) { model.close(); throw new Error('手势加载已取消'); }
+            return model;
+        });
+        try {
+            handLandmarker = await Promise.race([pending, new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error('手势模型加载超时')), 60000);
+            })]);
+        } finally { clearTimeout(timer); }
+        if (token !== generation) { handLandmarker?.close(); handLandmarker = null; return false; }
+        enabled = true;
+        document.getElementById('webcam-wrapper').style.display = 'block';
+        lastVideoTime = -1;
+        consecutiveErrors = 0;
+        stream.getVideoTracks()[0].addEventListener('ended', () => {
+            stopGestures(); setStatus('摄像头已断开，可重新启用手势');
+        }, { once: true });
+        window.dispatchEvent(new CustomEvent('tree:gestureschange', { detail: true }));
+        frame = requestAnimationFrame(predictWebcam);
+        setStatus('摄像头已开启：握拳聚合、张掌散开、捏合看照片');
         return true;
-    } catch (err) {
-        console.warn('[tree] 摄像头不可用', err);
-        disableWebcamUI('摄像头不可用 · 鼠标仍可操作');
+    } catch (error) {
+        stopGestures();
+        console.warn('[tree] 手势开启失败', error);
+        setStatus(error.name === 'NotAllowedError'
+            ? '摄像头权限未开启 · 仍可拖动和点击场景按钮'
+            : '摄像头或手势模型不可用 · 仍可拖动和点击场景按钮');
         return false;
-    }
+    } finally { starting = false; }
 }
 
-function disableWebcamUI(message) {
-    const wrapper = document.getElementById('webcam-wrapper');
-    if (wrapper) wrapper.style.display = 'none';
-    setStatus(message);
+export function stopGestures() {
+    ++generation;
+    enabled = false;
+    cancelAnimationFrame(frame);
+    stream?.getTracks().forEach(track => track.stop());
+    stream = null;
+    video?.pause();
+    if (video) video.srcObject = null;
+    handLandmarker?.close();
+    handLandmarker = null;
+    STATE.hand.detected = false;
+    document.getElementById('webcam-wrapper').style.display = 'none';
+    window.dispatchEvent(new CustomEvent('tree:gestureschange', { detail: false }));
 }
+window.addEventListener('pagehide', stopGestures);
 
-function predictWebcam() {
-    // rAF 必须排在最前：一旦 detectForVideo 抛错（video 尚未就绪、GPU 上下文
-    // 丢失、ROI 异常），循环就再也排不上队，手势会在余下的整个会话里静默失效。
-    requestAnimationFrame(predictWebcam);
-
-    if (!handLandmarker || video.currentTime === lastVideoTime) return;
+function predictWebcam(now) {
+    if (!enabled) return;
+    frame = requestAnimationFrame(predictWebcam);
+    if (document.hidden || isDemoMode() || !handLandmarker || video.readyState < 2 ||
+        video.currentTime === lastVideoTime || now - lastPrediction < 50) return;
     lastVideoTime = video.currentTime;
-
+    lastPrediction = now;
     try {
-        processGestures(handLandmarker.detectForVideo(video, performance.now()));
-    } catch (err) {
-        // 偶发一帧失败无所谓，下一帧再来；连续失败才值得提醒
-        if (++consecutiveErrors === ERROR_LIMIT) {
-            console.warn(`[tree] 手势识别连续 ${ERROR_LIMIT} 帧出错，已降级为鼠标操作`, err);
-            setStatus('手势识别异常 · 鼠标仍可操作');
+        processGestures(handLandmarker.detectForVideo(video, now));
+        consecutiveErrors = 0;
+    } catch (error) {
+        STATE.hand.detected = false;
+        if (++consecutiveErrors >= ERROR_LIMIT) {
+            console.warn('[tree] 手势识别异常', error);
+            stopGestures();
+            setStatus('手势识别异常，摄像头已关闭；可重试或点击场景按钮');
         }
-        return;
     }
-
-    consecutiveErrors = 0;
 }
 
-/**
- * 用「相对比例」而非绝对像素距离判定手势，
- * 这样手离摄像头远近不同也能稳定识别。
- */
 function processGestures(result) {
     if (!result.landmarks?.length) {
         STATE.hand.detected = false;
@@ -143,19 +165,13 @@ function processGestures(result) {
 
     // 先判握拳：否则大拇指贴近食指时会被误判成「捏合」
     if (extensionRatio < g.fistExtensionRatio) {
-        STATE.mode = 'TREE';
-        STATE.focusTarget = null;
+        if (STATE.mode !== 'TREE') setMode('TREE');
     } else if (pinchRatio < g.pinchRatio) {
         if (STATE.mode !== 'FOCUS') {
-            STATE.mode = 'FOCUS';
-            const photos = particleSystem.filter((p) => p.type === 'PHOTO');
-            STATE.focusTarget = photos.length
-                ? photos[Math.floor(Math.random() * photos.length)].mesh
-                : null;
+            setMode('FOCUS');
         }
     } else if (extensionRatio > g.openExtensionRatio) {
-        STATE.mode = 'SCATTER';
-        STATE.focusTarget = null;
+        if (STATE.mode !== 'SCATTER') setMode('SCATTER');
     }
 
     setStatus(MODE_LABEL[STATE.mode] ?? STATE.mode);

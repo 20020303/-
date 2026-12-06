@@ -7,6 +7,8 @@ import { mainGroup } from './scene.js';
 import { Particle, particleSystem } from './particle.js';
 import { createPlaceholderTexture } from './utils.js';
 import { fetchImageObjectUrl } from './assets.js';
+import { setStatus } from './ui.js';
+import { validPhotoNames } from './photo-manifest.js';
 
 /**
  * 黄金角。照片沿螺旋排布时只按高度算角度会退化：
@@ -66,7 +68,7 @@ async function readManifest() {
         const res = await fetch(CONFIG.preload.manifest, { cache: 'no-cache' });
         if (!res.ok) return [];
         const list = await res.json();
-        return Array.isArray(list) ? list.filter((n) => typeof n === 'string') : [];
+        return validPhotoNames(list, CONFIG.photos.maxCount);
     } catch {
         // 没有 manifest 是完全正常的情况，不值得打扰用户
         return [];
@@ -178,17 +180,23 @@ export function handleImageUpload(event) {
     // 按钮看起来就像坏了。
     event.target.value = '';
 
-    if (!files.length) return;
+    if (!files.length) { setStatus('请选择浏览器支持的图片（如 JPG、PNG、WebP）'); return; }
 
     const room = CONFIG.photos.maxCount - photoCount();
     if (room <= 0) {
-        console.warn(`[tree] 已达到 ${CONFIG.photos.maxCount} 张上限，忽略本次选择`);
+        setStatus('已达到 ' + CONFIG.photos.maxCount + ' 张照片上限');
         return;
     }
     if (files.length > room) {
         console.warn(`[tree] 选中 ${files.length} 张，只加载前 ${room} 张（上限 ${CONFIG.photos.maxCount}）`);
     }
 
+    setStatus('正在添加 ' + Math.min(files.length, room) + ' 张照片…');
+    let remaining = Math.min(files.length, room);
+    let loadedCount = 0;
+    const finish = () => {
+        if (--remaining === 0) setStatus('已添加 ' + loadedCount + ' 张照片' + (files.length > room ? '，已达照片上限' : ''));
+    };
     files.slice(0, room).forEach((file) => {
         // 用 object URL 而不是 FileReader 的 base64：后者会把整张图以字符串
         // 形式多留一份在内存里，选文件夹时很容易把内存吃满。
@@ -197,13 +205,16 @@ export function handleImageUpload(event) {
             url,
             (texture) => {
                 texture.colorSpace = THREE.SRGBColorSpace;
-                addPhotoToScene(texture);
+                if (addPhotoToScene(texture)) loadedCount++;
                 URL.revokeObjectURL(url);
+                finish();
             },
             undefined,
             () => {
                 console.warn(`[tree] 无法读取 ${file.name}`);
                 URL.revokeObjectURL(url);
+                finish();
+                finish();
             }
         );
     });

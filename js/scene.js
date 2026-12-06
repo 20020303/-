@@ -40,7 +40,6 @@ export function initScene() {
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, CONFIG.render.pixelRatio));
     renderer.setClearColor(0x000000, 0);
-    renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ReinhardToneMapping;
     renderer.toneMappingExposure = 2.2;
     container.appendChild(renderer.domElement);
@@ -54,6 +53,10 @@ export function initScene() {
     setupPostProcessing();
 
     window.addEventListener('resize', onResize);
+    renderer.domElement.addEventListener('webglcontextlost', (event) => {
+        event.preventDefault();
+        document.getElementById('status-info').textContent = '图形上下文已丢失，请刷新页面恢复';
+    });
 }
 
 /** Add the supplied photograph as a camera-facing backdrop behind the 3D scene. */
@@ -61,6 +64,7 @@ export function setPhotoBackground(texture) {
     if (photoBackground) {
         camera.remove(photoBackground);
         photoBackground.geometry.dispose();
+        photoBackground.material.map?.dispose();
         photoBackground.material.dispose();
     }
 
@@ -105,7 +109,9 @@ function updatePhotoBackgroundSize() {
 
 function setupEnvironment() {
     const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const environment = new RoomEnvironment();
+    scene.environment = pmrem.fromScene(environment, 0.04).texture;
+    environment.dispose();
     pmrem.dispose();
 }
 
@@ -175,4 +181,12 @@ function onResize() {
     renderer.setSize(window.innerWidth, window.innerHeight);
     composer.setSize(window.innerWidth, window.innerHeight);
     updatePhotoBackgroundSize();
+}
+
+export function resetCamera() {
+    camera.position.set(0, 2, CONFIG.camera.z);
+    controls.target.set(0, 2, 0);
+    STATE.rotation.x = 0;
+    STATE.rotation.y = 0;
+    controls.update();
 }
