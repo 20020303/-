@@ -42,7 +42,7 @@ Visual settings and gesture thresholds live in js/config.js. URL options include
 
 ## Deployment
 
-.github/workflows/project.yml runs checks, unit tests and browser tests, then publishes dist/ to Pages after a main branch push. Pages uses GitHub Actions as its source. If account policy blocks the workflow from changing that setting, select Settings → Pages → Source → GitHub Actions and rerun the workflow.
+.github/workflows/project.yml runs checks, unit tests and browser tests, then publishes dist/ to Pages after a main branch push. Before the first deployment, select Settings → Pages → Source → GitHub Actions once. The workflow publishes the verified build without changing repository settings.
 
 The old nested project URL redirects to the main page, preserving query parameters. Historical root-level image copies and nested source files are retained as backups and excluded from the build. Cloudflare Quick Tunnel URLs are temporary previews; use the live Pages address for sharing.
 

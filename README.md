@@ -81,7 +81,7 @@ npm run test:e2e
 
 ## 部署与目录
 
-GitHub Actions 在 main 更新后执行检查、测试和构建，再将 dist/ 发布到 GitHub Pages。仓库 Pages 使用 GitHub Actions 作为发布源；工作流会请求切换到此模式。若账号策略阻止设置，进入 Settings → Pages → Build and deployment，将 Source 设为 GitHub Actions 后重新运行工作流。
+GitHub Actions 在 main 更新后执行检查、测试和构建，再将 dist/ 发布到 GitHub Pages。首次部署前，进入仓库 Settings → Pages → Build and deployment，将 Source 设为 GitHub Actions。此设置只需进行一次；工作流发布验证后的 dist/，不修改仓库设置。
 
 ~~~text
 index.html                主入口
