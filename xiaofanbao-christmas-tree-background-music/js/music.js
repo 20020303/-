@@ -13,11 +13,12 @@ export function initBackgroundMusic() {
 
     let started = !audio.paused;
     let pending = false;
-    let lastGestureAttempt = 0;
 
     const removeUnlockListeners = () => {
         document.removeEventListener('pointerdown', onFirstInteraction, true);
-        document.removeEventListener('touchstart', onFirstInteraction, true);
+        document.removeEventListener('pointerup', onFirstInteraction, true);
+        document.removeEventListener('touchend', onFirstInteraction, true);
+        document.removeEventListener('click', onFirstInteraction, true);
         document.removeEventListener('keydown', onFirstInteraction, true);
     };
 
@@ -26,10 +27,8 @@ export function initBackgroundMusic() {
             removeUnlockListeners();
             return;
         }
-        // pointerdown and touchstart can both fire for one tap; avoid duplicate retries.
-        const now = Date.now();
-        if (now - lastGestureAttempt < 350) return;
-        lastGestureAttempt = now;
+        // Touch activation may only become available on pointerup/touchend.
+        // A blocked pointerdown attempt must not suppress that retry.
         tryPlayback(true);
     };
 
@@ -55,7 +54,9 @@ export function initBackgroundMusic() {
     }
 
     document.addEventListener('pointerdown', onFirstInteraction, true);
-    document.addEventListener('touchstart', onFirstInteraction, true);
+    document.addEventListener('pointerup', onFirstInteraction, true);
+    document.addEventListener('touchend', onFirstInteraction, true);
+    document.addEventListener('click', onFirstInteraction, true);
     document.addEventListener('keydown', onFirstInteraction, true);
 
     if (started) {

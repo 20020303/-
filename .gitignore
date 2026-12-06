@@ -1,0 +1,30 @@
+# Python
+venv/
+__pycache__/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node
+node_modules/
+
+# Keep the image folder private by default; explicitly allow this personalized public demo.
+images/*
+!images/.gitkeep
+!images/manifest.example.json
+!images/manifest.json
+!images/background.jpg
+!images/photo-01.jpg
+!images/photo-02.jpg
+!images/photo-03.jpg
+!images/photo-04.jpg
+!images/photo-05.jpg
+!images/background.jpg.b64
+!images/photo-01.jpg.b64
+!images/photo-02.jpg.b64
+!images/photo-03.jpg.b64
+!images/photo-04.jpg.b64
+!images/photo-05.jpg.b64
